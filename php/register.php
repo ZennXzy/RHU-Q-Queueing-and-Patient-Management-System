@@ -66,7 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST' && isset($_POST['register'])){
         exit();
     } else {
         // Ensure the table and column names match your database schema
-        $barangayCheck = $conn->prepare("SELECT barangay_id FROM barangay WHERE barangay_address = ? LIMIT 1");
+        $barangayCheck = $conn->prepare("SELECT barangay_id FROM barangay WHERE barangay_name = ? LIMIT 1");
         $barangayCheck->bind_param("s", $address);
         $barangayCheck->execute();
         $barangayRes = $barangayCheck->get_result();
@@ -238,23 +238,18 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST' && isset($_POST['register'])){
             $password_hash = null;
 
             $authSql = "INSERT INTO patient_auth (
-                patient_id, username, password_hash, lastname, firstname, middlename, suffix, email, account_token, status, role
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                patient_id, username, password_hash, email, account_token, status, role
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
             $authStmt = $conn->prepare($authSql);
             if (!$authStmt) {
                 throw new Exception("Auth Database Prepare Failed: " . $conn->error);
             }
 
-            // Correct data binding types: i (int), s (string/null)
-            $authStmt->bind_param("issiiiiisss", 
+            $authStmt->bind_param("ississs", 
                 $new_patient_id, 
                 $username, 
-                $password_hash, 
-                $new_patient_id, 
-                $new_patient_id, 
-                $new_patient_id, 
-                $new_patient_id, 
+                $password_hash,
                 $new_patient_id,
                 $accountToken, 
                 $status, 

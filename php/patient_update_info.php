@@ -76,7 +76,7 @@ if ($address === '') {
     exit();
 } else {
     // Ensure the table and column names match your database schema
-    $barangayCheck = $conn->prepare("SELECT barangay_id FROM barangay WHERE barangay_address = ? LIMIT 1");
+    $barangayCheck = $conn->prepare("SELECT barangay_id FROM barangay WHERE barangay_name = ? LIMIT 1");
     $barangayCheck->bind_param("s", $address);
     $barangayCheck->execute();
     $barangayRes = $barangayCheck->get_result();
