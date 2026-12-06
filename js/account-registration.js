@@ -100,39 +100,39 @@ document.addEventListener('DOMContentLoaded', () => {
       const employmentStatus = formData.get('employment_status') || '';
 
       if (lname.trim() === '' || fname.trim() === '') {
-        notifyUser('Please provide your first and last name', 'error');
+        notifyUser('Please provide your first and last name', 'warning');
         return;
       }
       if (address.trim() === '') {
-        notifyUser('Please provide your full address', 'error');
+        notifyUser('Please provide your full address', 'warning');
         return;
       }
       if (!religion || religion.trim() === '') {
-        notifyUser('Please select/provide your religion', 'error');
+        notifyUser('Please select/provide your religion', 'warning');
         return;
       }
       if (sex.trim() === '') {
-        notifyUser('Please select your gender', 'error');
+        notifyUser('Please select your gender', 'warning');
         return;
       }
       if (birthDate.trim() === '') {
-        notifyUser('Please provide your date of birth', 'error');
+        notifyUser('Please provide your date of birth', 'warning');
         return;
       }
 
       // Contact Number is now OPTIONAL (Only validate length if filled out)
       const cleanContact = contactnum.replace(/\D/g, '');
       if (cleanContact.length > 0 && cleanContact.length < 11) {
-        notifyUser('Please provide a valid 11-digit contact number', 'error');
+        notifyUser('Please provide a valid 11-digit contact number', 'warning');
         return;
       }
 
       if (civilStatus.trim() === '') {
-        notifyUser('Please select your civil status', 'error');
+        notifyUser('Please select your civil status', 'warning');
         return;
       }
       if (employmentStatus.trim() === '') {
-        notifyUser('Please select an employment status', 'error');
+        notifyUser('Please select an employment status', 'warning');
         return;
       }
 
@@ -193,23 +193,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmPwd = document.getElementById('confirm_password')?.value || '';
 
     if (username === '') {
-      notifyUser('Please choose a username.', 'error');
+      notifyUser('Please choose a username.', 'warning');
       return;
     }
     
     // Email optional check
     if (email.length > 0 && (!email.includes("@") || !email.includes("."))) {
-      notifyUser('Please provide a valid email address.', 'error');
+      notifyUser('Please provide a valid email address.', 'warning');
       return;
     }
 
     if (pwd.length < 6) {
-      notifyUser('Password must be at least 6 characters long.', 'error');
+      notifyUser('Password must be at least 6 characters long.', 'warning');
       return;
     }
 
     if (pwd !== confirmPwd) {
-      notifyUser('Passwords do not match.', 'error');
+      notifyUser('Passwords do not match.', 'warning');
       return;
     }
 

@@ -6,7 +6,7 @@
     var pass = document.getElementById('password').value || '';
     if (user.trim() === '' || pass.trim() === ''){
       e.preventDefault();
-      showToast('Please provide both username and password', 'error');
+      showToast('Please provide both username and password', 'warning');
       return false;
     }
     console.log(user);

@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
 
       if (patient_id_input && !patient_id_input.value) {
-        showToast('Please select a valid patient from the search list.', 'error');
+        showToast('Please select a valid patient from the search list.', 'warning');
         return;
       }
 

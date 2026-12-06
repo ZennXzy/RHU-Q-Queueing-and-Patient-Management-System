@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const anySelected = Array.from(tableCheckboxes).some(cb => cb.checked);
                 if (!anySelected) {
                     e.preventDefault();
-                    alert('Please select at least one database table to back up.');
+                    showToast('Please select at least one database table to back up.','warning');
                     return;
                 }
             }

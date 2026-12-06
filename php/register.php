@@ -55,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST' && isset($_POST['register'])){
 
     // Validation Checks
     if ($firstname === '' || $lastname === '') {
-        header('Location: ../pages/register_page.php?msg=' . urlencode('Please provide First and Last Name') . '&type=error');
+        header('Location: ../pages/register_page.php?msg=' . urlencode('Please provide First and Last Name') . '&type=warning');
         exit();
     } 
 

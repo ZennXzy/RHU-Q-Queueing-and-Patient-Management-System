@@ -19,14 +19,14 @@ $height           = isset($_POST['height']) ? trim($_POST['height']) : '';
 $complaints       = isset($_POST['complaints']) ? trim($_POST['complaints']) : '';
 
 if ($patient_id <= 0 || empty($service_name)) {
-    echo json_encode(['status' => 'error', 'message' => 'Please select both a valid patient and service.']);
+    echo json_encode(['status' => 'warning', 'message' => 'Please select both a valid patient and service.']);
     exit;
 }
 
 $service_id = 0;
 
 if ($service_name === '') {
-    echo json_encode(['status' => 'error', 'message' => 'Please select a service.']);
+    echo json_encode(['status' => 'warning', 'message' => 'Please select a service.']);
     exit();
 } else {
     $serviceCheck = $conn->prepare("SELECT service_id FROM services WHERE service_name = ? LIMIT 1");
@@ -36,7 +36,7 @@ if ($service_name === '') {
     
     if ($serviceRes->num_rows === 0) {
         $serviceCheck->close();
-        echo json_encode(['status' => 'error', 'message' => 'Please select a valid service from the list.']);
+        echo json_encode(['status' => 'warning', 'message' => 'Please select a valid service from the list.']);
         exit();
     } else {
         $row = $serviceRes->fetch_assoc();
@@ -55,7 +55,7 @@ try {
         $dupRow = $dupRes->fetch_assoc();
         $dupCheck->close();
         echo json_encode([
-            'status' => 'error',
+            'status' => 'warning',
             'message' => 'Duplicate queue detected! This patient already has an active queue ticket (' . $dupRow['queue_code'] . ') with status: ' . $dupRow['status'] . '.'
         ]);
         exit();

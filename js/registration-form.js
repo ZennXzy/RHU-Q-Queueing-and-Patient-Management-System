@@ -58,63 +58,63 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (lname.trim() === '' || fname.trim() === '') {
       e.preventDefault();
-      showToast('Please provide your first and last name', 'error');
+      showToast('Please provide your first and last name', 'warning');
       return;
     }
 
     if (address.trim() === '') {
       e.preventDefault();
-      showToast('Please provide your full address', 'error');
+      showToast('Please provide your full address', 'warning');
       return;
     }
 
     if (religion.trim() === '') {
       e.preventDefault();
-      showToast('Please select/provide your religion', 'error');
+      showToast('Please select/provide your religion', 'warning');
       return;
     }
 
     if (sex.trim() === '') {
       e.preventDefault();
-      showToast('Please select your gender', 'error');
+      showToast('Please select your gender', 'warning');
       return;
     }
 
     if (birthDate.trim() === '') {
       e.preventDefault();
-      showToast('Please provide your date of birth', 'error');
+      showToast('Please provide your date of birth', 'warning');
       return;
     }
 
     if (contactnum.length < 11 && contactnum.length > 0) {
       e.preventDefault();
-      showToast('Please provide a valid 11-digit contact number', 'error');
+      showToast('Please provide a valid 11-digit contact number', 'warning');
       return;
     }
     
     if (emailContact.length > 0 && !emailContact.includes("@gmail.com")){
       e.preventDefault();
-      showToast('Please provide a valid email address.', 'error');
+      showToast('Please provide a valid email address.', 'warning');
       return;
     }
 
     if (civilStatus.trim() === '') {
       e.preventDefault();
-      showToast('Please select your civil status', 'error');
+      showToast('Please select your civil status', 'warning');
       return;
     }
     
     if (employmentStatus.trim() === '') {
       e.preventDefault();
-      showToast('Please select an employment status', 'error');
+      showToast('Please select an employment status', 'warning');
       return;
     } else if (employmentStatus === 'Employed' && occupation.trim() === ''){
       e.preventDefault();
-      showToast('Please provide your occupation', 'error');
+      showToast('Please provide your occupation', 'warning');
       return;
     } else if (employmentStatus === 'Self-Employed' && business.trim() === '') {
       e.preventDefault();
-      showToast('Please provide your business name', 'error');
+      showToast('Please provide your business name', 'warning');
       return;
     }
 
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (mfname.trim() === '' || mlname.trim() === '') {
       e.preventDefault();
-      showToast("Please provide your mother's first and last name", 'error');
+      showToast("Please provide your mother's first and last name", 'warning');
       return;
     }
 
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (ffname.trim() === '' || flname.trim() === '') {
       e.preventDefault();
-      showToast("Please provide your father's first and last name", 'error');
+      showToast("Please provide your father's first and last name", 'warning');
       return;
     }
     
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (civilStatus === 'Married' || civilStatus === 'Widow') {
       if (sfname.trim() === '' || slname.trim() === '') {
         e.preventDefault();
-        showToast("Please provide your spouse's first and last name", 'error');
+        showToast("Please provide your spouse's first and last name", 'warning');
         return;
       }
     }
@@ -151,23 +151,23 @@ document.addEventListener('DOMContentLoaded', () => {
     // PhilHealth Info
     if (philStatus.trim() === '') {
       e.preventDefault();
-      showToast('Please select PhilHealth status', 'error');
+      showToast('Please select PhilHealth status', 'warning');
       return;
     } else if (philStatus === 'Member' && philNum.trim() === '') {
       e.preventDefault();
-      showToast('Please provide your PhilHealth Number', 'error');
+      showToast('Please provide your PhilHealth Number', 'warning');
       return;
     } else if (philStatus === 'Dependent') {
       if (philNum.trim() === '' || prinMem.trim() === ''){
         e.preventDefault();
-        showToast('Please provide PhilHealth Number and Principal Member Name.', 'error');
+        showToast('Please provide PhilHealth Number and Principal Member Name.', 'warning');
         return;
       }
     }
 
     if (yakapmem.trim() === '') {
       e.preventDefault();
-      showToast('Please select Yakap Membership status', 'error');
+      showToast('Please select Yakap Membership status', 'warning');
       return;
     }
 
