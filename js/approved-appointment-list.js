@@ -11,13 +11,15 @@ document.addEventListener("DOMContentLoaded", () => {
         else if (type === "error") console.error(message);
     };
 
-    const addToQueue = async (patientId, service) => {
+    const autoQueueAppointment = async (appointmentId, patientId, service) => {
         const payload = new URLSearchParams({
+            appointment_id: appointmentId,
             patient_id: patientId,
-            service_name: service
+            service_name: service,
+            target_status: "Queued"
         });
 
-        const response = await fetch("../php/add-to-queue.php", {
+        const response = await fetch("../php/auto-queue.php", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             credentials: "same-origin",
@@ -26,7 +28,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
-        if (result.status !== "success") throw new Error(result.message || "Failed to add patient to queue.");
+        if (result.status !== "success") {
+            throw new Error(result.message || "Failed to auto-queue patient.");
+        }
         return result;
     };
 
@@ -82,16 +86,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 queuedInFlight.add(appointmentId);
 
                 try {
-                    await addToQueue(patientId, service);
-
-                    try {
-                        await updateAppointmentStatus(appointmentId);
-                        anySucceeded = true;
-                        notify(`${patientName} was automatically added to the queue.`, "success");
-                    } catch (statusError) {
-                        console.error("Appointment status update error:", statusError);
-                        notify(`${patientName} was added to queue, but appointment status was not updated.`, "error");
-                    }
+                    const result = await autoQueueAppointment(appointmentId, patientId, service);
+                    item.dataset.status = "Queued";
+                    anySucceeded = true;
+                    const ticketLabel = result.queue_code ? ` (${result.queue_code})` : "";
+                    notify(`${patientName}${ticketLabel} was automatically added to the queue.`, "success");
                 } catch (queueError) {
                     console.error("Auto-queue error:", queueError);
                     notify(queueError.message || `Failed to auto-queue ${patientName}.`, "error");
