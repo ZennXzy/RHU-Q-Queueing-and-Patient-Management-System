@@ -27,11 +27,10 @@ $currentPage = 'transactions';
   <body>
 
     <div class="workspace">
-      <!-- Main Content Area -->
+        <div class="toast-container" id="toastContainer"></div>
       <div class="content-area">
         <?php include '../pages/patient_queue_aside.php'; ?>
         <header class="top-bar">
-          <div class="toast-container" id="toastContainer"></div>
           <div class="top-bar-left">
               <?php include '../pages/patient_sidebar.php'; ?>
               <h1 class="page-title">Transaction History</h1>

@@ -28,6 +28,7 @@ $role = $_SESSION['logged_role'];
     <?php include '../pages/top-navbar.php'; ?>
 
     <div class="workspace">
+        <div class="toast-container" id="toastContainer"></div>
         <?php include '../pages/sidebar.php'; ?>
 
         <div class="content-area">

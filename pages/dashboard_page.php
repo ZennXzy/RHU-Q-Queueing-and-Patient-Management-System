@@ -32,9 +32,8 @@ require_once '../php/connection.php';
 
     <div class="workspace">
         <?php include '../pages/sidebar.php'; ?>
-
+        <div class="toast-container" id="toastContainer"></div>
         <div class="content-area">
-
             <div class="dashboard-header-bar">
                 <h1 class="page-title">Dashboard & Analytics</h1>
             </div>

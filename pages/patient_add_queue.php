@@ -45,7 +45,6 @@ if ($activeQuery) {
 </head>
 <body>
     <div class="toast-container" id="toastContainer"></div>
-
     <main class="main-content">
           <?php include '../pages/patient_queue_aside.php'; ?>
         <!-- Top App Bar -->

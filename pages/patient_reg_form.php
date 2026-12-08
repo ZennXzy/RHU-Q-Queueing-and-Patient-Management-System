@@ -27,11 +27,7 @@ require_once '../php/connection.php';
   <div class="background-container">
     <div class="workspace centered-workspace">
         <div class="toast-container" id="toastContainer"></div>
-        
-        <!-- Main Form Container -->
         <form id="accountRegistrationForm" class="content-area centered-content">
-            
-            <!-- Top Navigation / Header Bar -->
              <div class="rhu-logo">
                 <img src="../images/rhu_logo_with_name.png" alt="rhu_logo">
             </div>

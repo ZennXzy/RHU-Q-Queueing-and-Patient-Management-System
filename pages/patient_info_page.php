@@ -29,12 +29,10 @@ $currentPatientId = $_SESSION['patient_id'] ?? $_SESSION['logged_id'] ?? 0;
   <body>
 
     <div class="workspace">
-      <!-- Main Content Area -->
+      <div class="toast-container" id="toastContainer"></div>
       <div class="content-area">
         <?php include '../pages/patient_queue_aside.php'; ?>
-        
         <header class="top-bar">
-          <div class="toast-container" id="toastContainer"></div>
           <div class="top-bar-left">
               <?php include '../pages/patient_sidebar.php'; ?>
               <h2>Patient Information</h2>

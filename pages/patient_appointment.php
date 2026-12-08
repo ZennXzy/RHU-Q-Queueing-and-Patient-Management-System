@@ -38,7 +38,7 @@ if ($servicesQuery) {
   </head>
   <body>
     <div class="workspace">
-      <!-- Main Content Area -->
+        <div class="toast-container" id="toastContainer"></div>
       <div class="content-area">
         <?php include '../pages/patient_queue_aside.php'; ?>
         <header class="top-bar">

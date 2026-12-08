@@ -122,6 +122,7 @@ if ($activeQuery) {
 </head>
 <body>
     <div class="page-container">
+        <div class="toast-container" id="toastContainer"></div>
         <?php
         if ($role === 'Patient') {
             include '../pages/patient_queue_aside.php';
