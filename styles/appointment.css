@@ -234,9 +234,6 @@ html {
   word-break: break-word;
 }
 
-/* =========================================================
-   Shared State Pills & Status Labels (Staff & Patient Views)
-   ========================================================= */
 .appointment-queued-label,
 .appointment-status-label,
 .appointment-available-label {
@@ -622,9 +619,6 @@ html {
   background-color: #d5d5d5;
 }
 
-/* =========================================================
-   Unified Status Tag Pills Across All Appointment Views
-   ========================================================= */
 .status-tag {
   display: inline-flex;
   align-items: center;
@@ -759,9 +753,6 @@ html {
   to { opacity: 1; transform: scale(1); }
 }
 
-/* =========================================================
-   Responsive Layout Breakpoints
-   ========================================================= */
 @media (max-width: 992px) {
   .content-area {
     padding: 24px;
