@@ -57,15 +57,10 @@ try {
                     <?php endif; ?>
 
                     <div class="patient-appointment-actions">
-                        <?php if ($is_approved): ?>
-                            <button
-                                type="button"
-                                class="btn-patient-queue"
-                                data-appointment-id="<?= $appointment_id ?>"
-                                <?= $can_queue ? '' : 'disabled' ?>
-                            >
-                                <?= $can_queue ? 'Add to Queue' : 'Available on ' . $formatted_date ?>
-                            </button>
+                        <?php if ($is_approved && !$can_queue): ?>
+                            <span class="appointment-available-label" >
+                                Available on <?= $formatted_date ?>
+                            </span>
                         <?php endif; ?>
 
                         <button
