@@ -75,9 +75,9 @@ try {
     if ($stmt->execute()) {
         $new_appointment_id = $stmt->insert_id;
 
-        $logMessage = "Added an Appointment";
-        $userId = $_SESSION['logged_id'] ?? null;
-        $userType = $_SESSION['logged_role'] ?? 'Staff';
+        $logMessage = "Requested an Appointment. (".$username.")";
+        $userId = null;
+        $userType = 'Patient';
 
         $logstmt = $conn->prepare("INSERT INTO logs (user_id, user_type, log_message) VALUES (?, ?, ?)");
         if ($logstmt) {

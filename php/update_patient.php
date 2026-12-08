@@ -66,7 +66,7 @@ $prin_member        = get_post_val('editPrinMember');
 $yakap_member       = get_post_val('editYakapMember');
 
 if (!$fname || !$lname || !$gender || !$birthdate) {
-    header('Location: ../pages/patient_records.php?msg=' . urlencode('Invalid credentials') . '&type=error');
+    header('Location: ../pages/patient_records.php?msg=' . urlencode('Invalid credentials') . '&type=warning');
     exit();
 }
 
@@ -74,7 +74,7 @@ if (!$fname || !$lname || !$gender || !$birthdate) {
 $address_id = 0;
 
 if ($address === '') {
-    header('Location: ../pages/patient_records.php?msg=' . urlencode('Please provide the address') . '&type=error');
+    header('Location: ../pages/patient_records.php?msg=' . urlencode('Please provide the address') . '&type=warning');
     exit();
 } else {
     // Ensure the table and column names match your database schema
@@ -85,7 +85,7 @@ if ($address === '') {
     
     if ($barangayRes->num_rows === 0) {
         $barangayCheck->close();
-        header('Location: ../pages/patient_records.php?msg=' . urlencode('Please select a valid barangay from the list.') . '&type=error');
+        header('Location: ../pages/patient_records.php?msg=' . urlencode('Please select a valid barangay from the list.') . '&type=warning');
         exit();
     } else {
         // FIX: Fetch the row into an array first
@@ -113,7 +113,7 @@ try {
                 religion = ?, 
                 contact_number = ?,
                 email = ?, 
-                address = ?, 
+                barangay_id = ?, 
                 date_registered = ?, 
                 mothers_name = ?, 
                 fathers_name = ?, 
@@ -166,7 +166,8 @@ try {
         $update_admin->bind_param("ii", $patient_id, $patient_id);
         $update_admin->execute();
 
-        $logMessage = "Updated a Patient Information.";
+        $patient_name = $lname . ", " . $fname . ", " . $mname;
+        $logMessage = "Updated a Patient Information. (" . $patient_name . ")" ;
         $userId = $_SESSION['logged_id'] ?? null;
         $userType = $_SESSION['logged_role'] ?? 'Staff';
 

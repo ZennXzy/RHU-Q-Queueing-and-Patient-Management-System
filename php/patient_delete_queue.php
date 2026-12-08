@@ -28,6 +28,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param("ii", $queue_id, $patient_id);
         
         if ($stmt->execute() && $stmt->affected_rows > 0) {
+
+            $logMessage = "Deleted his/her Queue. (".$username.")";
+            $userId = null;
+            $userType = 'Patient';
+
+            $logstmt = $conn->prepare("INSERT INTO logs (user_id, user_type, log_message) VALUES (?, ?, ?)");
+            if ($logstmt) {
+                $logstmt->bind_param("iss", $userId, $userType, $logMessage);
+                $logstmt->execute();
+                $logstmt->close();
+            }
+
             echo json_encode([
                 'status' => 'success',
                 'message' => 'Queue request cancelled successfully.'

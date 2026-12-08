@@ -28,7 +28,7 @@ try {
         $stmt->execute();
         $stmt->close();
 
-        $logMessage = "Added a Service.";
+        $logMessage = "Added a Service. (". $service_name.")";
         $userId = $_SESSION['logged_id'] ?? null;
         $userType = $_SESSION['logged_role'] ?? 'Staff';
 
@@ -50,7 +50,7 @@ try {
         $stmt->execute();
         $stmt->close();
 
-        $logMessage = "Updated a Service.";
+        $logMessage = "Updated a Service. (". $service_name.")";
         $userId = $_SESSION['logged_id'] ?? null;
         $userType = $_SESSION['logged_role'] ?? 'Staff';
 

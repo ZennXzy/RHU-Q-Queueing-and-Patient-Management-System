@@ -118,7 +118,8 @@ try {
         $_SESSION['logged_account'] = $fullname;
     }
 
-    $logMessage = "Updated his/her Account.";
+    $mod_username = $username;
+    $logMessage = "Updated an Account. (".$mod_username.")";
     $userId = $_SESSION['logged_id'] ?? null;
     $userType = $_SESSION['logged_role'] ?? 'Staff';
 

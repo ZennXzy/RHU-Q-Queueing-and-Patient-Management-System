@@ -114,7 +114,7 @@ try {
                 religion = ?, 
                 contact_number = ?, 
                 email = ?,
-                address = ?, 
+                barangay_id = ?, 
                 mothers_name = ?, 
                 fathers_name = ?, 
                 spouses_name = ?, 
@@ -174,6 +174,17 @@ try {
     }
 
     $conn->commit();
+
+    $logMessage = "Updated his/her Information. (".$username.")";
+    $userId = null;
+    $userType = 'Patient';
+
+    $logstmt = $conn->prepare("INSERT INTO logs (user_id, user_type, log_message) VALUES (?, ?, ?)");
+    if ($logstmt) {
+        $logstmt->bind_param("iss", $userId, $userType, $logMessage);
+        $logstmt->execute();
+        $logstmt->close();
+    }
 
     echo json_encode([
         'status'  => 'success',

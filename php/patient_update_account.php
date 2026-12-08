@@ -109,7 +109,6 @@ try {
     }
     $stmt->close();
 
-    // Condition: If email is provided and verified as a string, update patient_records instead of patient_auth
     if (!empty($email) && is_string($email)) {
         $emailStmt = $conn->prepare("UPDATE patient_records SET email = ? WHERE patient_id = ?");
         $emailStmt->bind_param("si", $email, $patient_id);
@@ -122,6 +121,17 @@ try {
     $conn->commit();
 
     $_SESSION['logged_name'] = $username;
+
+    $logMessage = "Updated his/her Account. (".$username.")";
+    $userId = null;
+    $userType = 'Patient';
+
+    $logstmt = $conn->prepare("INSERT INTO logs (user_id, user_type, log_message) VALUES (?, ?, ?)");
+    if ($logstmt) {
+        $logstmt->bind_param("iss", $userId, $userType, $logMessage);
+        $logstmt->execute();
+        $logstmt->close();
+    }
 
     echo json_encode([
         'status' => 'success',
