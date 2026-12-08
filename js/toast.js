@@ -159,12 +159,12 @@ document.addEventListener(
     { once: true }
 );
 
-
-
-function showToast(message, type = "info") {
+function showToast(message, type = "info", options = {}) {
     const container = document.getElementById("toastContainer");
 
-    if (!container) return;
+    if (!container) return null;
+
+    const persistent = Boolean(options && options.persistent);
 
     // Supported toast types
     const toastTypes = {
@@ -214,9 +214,11 @@ function showToast(message, type = "info") {
 
     // Create toast
     const toast = document.createElement("div");
-    toast.className = `toast ${type}`;
+    toast.className = persistent ? `toast ${type} toast-persistent` : `toast ${type}`;
     toast.setAttribute("role", type === "error" ? "alert" : "status");
-    toast.style.setProperty("--toast-duration", `${duration}ms`);
+    if (!persistent) {
+        toast.style.setProperty("--toast-duration", `${duration}ms`);
+    }
 
     // Icon
     const icon = document.createElement("div");
@@ -259,19 +261,25 @@ function showToast(message, type = "info") {
     const progress = document.createElement("div");
     progress.className = "toast-progress";
     progress.setAttribute("aria-hidden", "true");
+    if (persistent) {
+        progress.style.animation = "none";
+        progress.style.width = "100%";
+    }
 
     toast.append(icon, content, closeButton, progress);
     container.appendChild(toast);
 
     let isClosing = false;
-    let removalTimer;
+    let removalTimer = null;
 
     // Smooth removal
     function removeToast() {
         if (isClosing) return;
         isClosing = true;
 
-        clearTimeout(removalTimer);
+        if (removalTimer) {
+            clearTimeout(removalTimer);
+        }
 
         toast.style.animation =
             "toast-out 300ms ease forwards";
@@ -284,35 +292,16 @@ function showToast(message, type = "info") {
     // Close manually
     closeButton.addEventListener("click", removeToast);
 
-    // Automatically close after 4 seconds
-    removalTimer = setTimeout(removeToast, duration);
-}
-
-(function () {
-    const params = new URLSearchParams(window.location.search);
-
-    if (!params.has("msg")) return;
-
-    const message = params.get("msg") || "";
-    const type = params.get("type") || "info";
-
-    showToast(message, type);
-
-    // Remove only toast-related parameters
-    if (window.history.replaceState) {
-        const url = new URL(window.location.href);
-
-        url.searchParams.delete("msg");
-        url.searchParams.delete("type");
-
-        window.history.replaceState(
-            null,
-            "",
-            url.pathname + url.search + url.hash
-        );
+    // Automatically close after 4 seconds unless persistent
+    if (!persistent) {
+        removalTimer = setTimeout(removeToast, duration);
     }
-})();
 
+    return {
+        element: toast,
+        dismiss: removeToast
+    };
+}
 (function initNetworkStatusToasts() {
     const SLOW_DOWNLINK_MBPS = 1.5;
     const HIGH_RTT_MS = 500;
@@ -321,16 +310,43 @@ function showToast(message, type = "info") {
 
     let wasOffline = !navigator.onLine;
     let lastSlowWarningAt = 0;
+    let activeConnectionToast = null;
+    let activeConnectionState = null; // "offline" | "slow" | null
+
+    function dismissActiveConnectionToast() {
+        if (activeConnectionToast && typeof activeConnectionToast.dismiss === "function") {
+            activeConnectionToast.dismiss();
+        }
+        activeConnectionToast = null;
+        activeConnectionState = null;
+    }
+
+    function showPersistentConnectionAlert(state, message, toastType) {
+        if (activeConnectionState === state && activeConnectionToast?.element?.isConnected) {
+            const msgEl = activeConnectionToast.element.querySelector(".toast-message");
+            if (msgEl && message) {
+                msgEl.textContent = message;
+            }
+            return;
+        }
+
+        dismissActiveConnectionToast();
+        activeConnectionState = state;
+        activeConnectionToast = showToast(message, toastType, { persistent: true });
+    }
 
     function notifySlowConnection(customMessage) {
         if (!navigator.onLine) return;
 
         const now = Date.now();
-        if (now - lastSlowWarningAt < WARNING_COOLDOWN_MS) return;
+        if (activeConnectionState !== "slow" && now - lastSlowWarningAt < WARNING_COOLDOWN_MS) {
+            return;
+        }
 
         lastSlowWarningAt = now;
-        showToast(
-            customMessage || "Slow internet connection detected. Updates may be delayed.",
+        showPersistentConnectionAlert(
+            "slow",
+            customMessage || "Low internet connection detected. Will stay visible until connection stabilizes.",
             "warning"
         );
     }
@@ -351,24 +367,38 @@ function showToast(message, type = "info") {
         const isHighRtt = typeof conn.rtt === "number" && conn.rtt > HIGH_RTT_MS;
 
         if (isSlowType || isLowDownlink || isHighRtt) {
-            notifySlowConnection("Low internet connection detected. Live updates may take longer.");
+            notifySlowConnection("Low internet connection detected. Updates may be delayed until restored.");
+        } else if (activeConnectionState === "slow") {
+            dismissActiveConnectionToast();
+            showToast("Internet connection speed improved.", "success");
         }
+    }
+
+    function handleConnectionRestored() {
+        const hadAlert = wasOffline || activeConnectionState !== null;
+        wasOffline = false;
+        lastSlowWarningAt = 0;
+
+        dismissActiveConnectionToast();
+
+        if (hadAlert) {
+            showToast("Internet connection restored.", "success");
+        }
+
+        evaluateConnectionQuality();
     }
 
     // 1. Offline / Online browser events
     window.addEventListener("offline", () => {
         wasOffline = true;
-        showToast("No internet connection. Waiting to reconnect...", "warning");
+        showPersistentConnectionAlert(
+            "offline",
+            "No internet connection. This notice stays until connection is restored.",
+            "error"
+        );
     });
 
-    window.addEventListener("online", () => {
-        if (wasOffline) {
-            wasOffline = false;
-            lastSlowWarningAt = 0;
-            showToast("Internet connection restored.", "success");
-            evaluateConnectionQuality();
-        }
-    });
+    window.addEventListener("online", handleConnectionRestored);
 
     // 2. Network Information API listener (Chromium / Android / Edge)
     const connection =
@@ -377,9 +407,14 @@ function showToast(message, type = "info") {
         navigator.webkitConnection;
 
     if (connection && typeof connection.addEventListener === "function") {
-        connection.addEventListener("change", evaluateConnectionQuality);
+        connection.addEventListener("change", () => {
+            if (navigator.onLine) {
+                evaluateConnectionQuality();
+            }
+        });
     }
 
+    // 3. Fallback: Detect slow or failed fetch() calls
     if (typeof window.fetch === "function") {
         const originalFetch = window.fetch.bind(window);
 
@@ -390,19 +425,26 @@ function showToast(message, type = "info") {
                 const response = await originalFetch(...args);
                 const elapsed = performance.now() - startedAt;
 
-                if (elapsed >= SLOW_FETCH_MS) {
-                    notifySlowConnection("Slow server or network response detected.");
+                if (navigator.onLine) {
+                    if (elapsed >= SLOW_FETCH_MS) {
+                        notifySlowConnection("Slow internet connection detected. Will stay visible until restored.");
+                    } else if (activeConnectionState === "slow") {
+                        dismissActiveConnectionToast();
+                        showToast("Internet connection restored.", "success");
+                    }
                 }
 
                 return response;
             } catch (error) {
                 if (!navigator.onLine) {
-                    if (!wasOffline) {
-                        wasOffline = true;
-                        showToast("No internet connection. Waiting to reconnect...", "error");
-                    }
+                    wasOffline = true;
+                    showPersistentConnectionAlert(
+                        "offline",
+                        "No internet connection. This notice stays until connection is restored.",
+                        "warning"
+                    );
                 } else if (error && error.name !== "AbortError") {
-                    notifySlowConnection("Unstable internet connection. Retrying updates...");
+                    notifySlowConnection("Low or unstable internet connection detected. Retrying...");
                 }
                 throw error;
             }
@@ -411,7 +453,11 @@ function showToast(message, type = "info") {
 
     // Initial check on page load
     if (wasOffline) {
-        showToast("You are currently offline.", "error");
+        showPersistentConnectionAlert(
+            "offline",
+            "You are currently offline. This notice stays until connection is restored.",
+            "error"
+        );
     } else {
         evaluateConnectionQuality();
     }
