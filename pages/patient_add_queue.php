@@ -35,7 +35,8 @@ if ($activeQuery) {
     <link rel="stylesheet" href="../styles/patient_sidebar.css">
     <link rel="stylesheet" href="../styles/patient_add_queue.css">
     <link rel="stylesheet" href="../styles/logout_modal.css">
-
+    <link rel="stylesheet" href="../styles/skeleton.css">
+    <script src="../js/skeleton.js" defer></script>
     <script src="../js/toast.js" defer></script>
     <script src="../js/logout.js" defer></script>
     <script src="../js/patient_sidebar.js" defer></script>

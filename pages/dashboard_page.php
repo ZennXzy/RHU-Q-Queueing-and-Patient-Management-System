@@ -17,9 +17,9 @@ require_once '../php/connection.php';
     <link rel="stylesheet" href="../styles/navbar.css">
     <link rel="stylesheet" href="../styles/dashboard.css">
     <link rel="stylesheet" href="../styles/logout_modal.css">
-
+    <link rel="stylesheet" href="../styles/skeleton.css">
+    <script src="../js/skeleton.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-
     <script src="../js/submenu.js" defer></script>
     <script src="../js/dot-indicator.js" defer></script>
     <script src="../js/session-check.js" defer></script>

@@ -17,7 +17,8 @@ $currentPatientId = $_SESSION['patient_id'] ?? $_SESSION['logged_id'] ?? 0;
     <link rel="stylesheet" href="../styles/patient_information.css">
     <link rel="stylesheet" href="../styles/toast.css">
     <link rel="stylesheet" href="../styles/logout_modal.css">
-
+    <link rel="stylesheet" href="../styles/skeleton.css">
+    <script src="../js/skeleton.js" defer></script>
     <script src="../js/patient_sidebar.js" defer></script>
     <script src="../js/logout.js" defer></script>
     <script src="../js/toast.js" defer></script>

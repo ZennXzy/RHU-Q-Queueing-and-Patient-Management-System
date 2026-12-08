@@ -16,8 +16,8 @@ $role = $_SESSION['logged_role'];
     <link rel="stylesheet" href="../styles/patient_records.css">
     <link rel="stylesheet" href="../styles/toast.css">
     <link rel="stylesheet" href="../styles/logout_modal.css">
-
-  
+    <link rel="stylesheet" href="../styles/skeleton.css">
+    <script src="../js/skeleton.js" defer></script>
     <script src="../js/submenu.js" defer></script>
     <script src="../js/logout.js" defer></script>
     <script src="../js/dot-indicator.js" defer></script>

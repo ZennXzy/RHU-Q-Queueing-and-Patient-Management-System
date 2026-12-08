@@ -4,6 +4,8 @@ require_once '../php/connection.php';
 $role = $_SESSION['logged_role'];
 ?>
 <link rel="stylesheet" href="../styles/footer.css">
+<link rel="stylesheet" href="../styles/skeleton.css">
+<script src="../js/skeleton.js" defer></script>
 <!-- Mobile/Tablet toggle (hidden on desktop via CSS) -->
 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainSidebar">
   <span class="bar"></span>

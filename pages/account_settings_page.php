@@ -20,7 +20,8 @@ require_once '../php/connection.php';
     <link rel="stylesheet" href="../styles/logout_modal.css">
     <link rel="stylesheet" href="../styles/service-modal.css">
     <link rel="stylesheet" href="../styles/delete-service-modal.css">
-
+    <link rel="stylesheet" href="../styles/skeleton.css">
+    <script src="../js/skeleton.js" defer></script>
     <script src="../js/submenu.js" defer></script>
     <script src="../js/dot-indicator.js" defer></script>
     <script src="../js/logout.js" defer></script>

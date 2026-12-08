@@ -21,10 +21,10 @@ $currentPage = 'settings';
   <link rel="stylesheet" href="../styles/account-settings.css">
   <link rel="stylesheet" href="../styles/patient_sidebar.css">
   <link rel="stylesheet" href="../styles/toast.css">
-    <link rel="stylesheet" href="../styles/logout_modal.css">
+  <link rel="stylesheet" href="../styles/logout_modal.css">
   <link rel="stylesheet" href="../styles/edit-account-form.css">
-
-  <!-- Script Modules -->
+  <link rel="stylesheet" href="../styles/skeleton.css">
+  <script src="../js/skeleton.js" defer></script>
   <script src="../js/toast.js" defer></script>
   <script src="../js/patient_edit_account.js" defer></script>
   <script src="../js/session-check.js" defer></script>

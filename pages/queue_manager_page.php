@@ -19,7 +19,8 @@ $role = $_SESSION['logged_role'];
     <link rel="stylesheet" href="../styles/logout_modal.css">
     <link rel="stylesheet" href="../styles/toast.css">
     <link rel="stylesheet" href="../styles/queue_info_modal.css">
-    
+    <link rel="stylesheet" href="../styles/skeleton.css">
+    <script src="../js/skeleton.js" defer></script>
     <script src="../js/submenu.js" defer></script>
     <script src="../js/queueing-form.js" defer></script>
     <script src="../js/delete-queue.js" defer></script>

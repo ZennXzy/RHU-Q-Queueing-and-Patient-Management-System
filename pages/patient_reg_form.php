@@ -13,8 +13,8 @@ require_once '../php/connection.php';
     <link rel="stylesheet" href="../styles/activate_modal.css">
     <link rel="stylesheet" href="../styles/toast.css">
     <link rel="stylesheet" href="../styles/footer.css">
-
-
+    <link rel="stylesheet" href="../styles/skeleton.css">
+    <script src="../js/skeleton.js" defer></script>
     <script src="../js/toast.js" defer></script>
     <script src="../js/barangay-search.js" defer></script>
     <script src="../js/account-registration.js" defer></script>

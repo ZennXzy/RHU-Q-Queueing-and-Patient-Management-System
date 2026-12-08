@@ -1,0 +1,101 @@
+.rhuq-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #e2e8f0;
+  border-radius: 6px;
+}
+
+.rhuq-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: rhuqSkeletonShimmer 1.35s infinite;
+}
+
+.rhuq-skel-line {
+  height: 14px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.rhuq-skel-line.sm {
+  width: 45%;
+  height: 12px;
+}
+
+.rhuq-skel-line.md {
+  width: 70%;
+}
+
+.rhuq-skel-pill {
+  height: 22px;
+  width: 84px;
+  border-radius: 999px;
+}
+
+.rhuq-skel-btn {
+  height: 32px;
+  width: 92px;
+  border-radius: 6px;
+}
+
+.rhuq-skel-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.rhuq-skel-card-body {
+  flex: 1;
+}
+
+.rhuq-skel-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rhuq-skel-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.rhuq-skel-nav-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.rhuq-skel-nav-text {
+  height: 14px;
+  width: 65%;
+  margin-bottom: 0;
+}
+
+@keyframes rhuqSkeletonShimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rhuq-skeleton::after {
+    animation: none;
+  }
+}
