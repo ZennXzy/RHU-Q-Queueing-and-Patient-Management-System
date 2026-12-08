@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 header('Content-Type: application/json');
@@ -19,31 +18,34 @@ try {
     $today = date('Y-m-d');
 
     $stmt = $conn->prepare("
-        SELECT COUNT(*) AS due_count
+        SELECT
+            SUM(CASE WHEN status = 'Approved' AND appointment_date = DATE_ADD(?, INTERVAL 1 DAY) THEN 1 ELSE 0 END) AS due_tomorrow_count,
+            SUM(CASE WHEN status IN ('Declined', 'Rejected') THEN 1 ELSE 0 END) AS rejected_count
         FROM appointments
         WHERE patient_id = ?
-        AND status = 'Approved'
-        AND appointment_date < DATE_ADD(?, INTERVAL 1 DAY)
     ");
 
     if (!$stmt) {
         throw new Exception('Failed to prepare appointment query.');
     }
 
-    $stmt->bind_param('is', $patient_id, $today);
+    $stmt->bind_param('si', $today, $patient_id);
     $stmt->execute();
 
     $result = $stmt->get_result()->fetch_assoc();
     $stmt->close();
 
-    $due_count = (int)($result['due_count'] ?? 0);
+    $due_tomorrow_count = (int)($result['due_tomorrow_count'] ?? 0);
+    $rejected_count = (int)($result['rejected_count'] ?? 0);
 
     echo json_encode([
         'status' => 'success',
-        'has_due_appointment' => $due_count > 0,
-        'due_count' => $due_count
+        'has_due_tomorrow' => $due_tomorrow_count > 0,
+        'has_rejected_appointment' => $rejected_count > 0,
+        'has_due_appointment' => ($due_tomorrow_count + $rejected_count) > 0,
+        'due_tomorrow_count' => $due_tomorrow_count,
+        'rejected_count' => $rejected_count
     ]);
-
 } catch (Throwable $e) {
     error_log('Due appointment check: ' . $e->getMessage());
 

@@ -18,12 +18,12 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!response.ok) throw new Error('Appointment check failed');
 
           const data = await response.json();
+          const isSuccess = data.status === 'success';
+          const hasRejected = isSuccess && data.has_rejected_appointment === true;
+          const hasDueTomorrow = isSuccess && data.has_due_tomorrow === true;
 
-          appointmentNav.classList.toggle(
-              'appointment-nav-pulse',
-              data.status === 'success' && data.has_due_appointment === true
-          );
-
+          appointmentNav.classList.toggle('appointment-nav-pulse-danger', hasRejected);
+          appointmentNav.classList.toggle('appointment-nav-pulse', !hasRejected && hasDueTomorrow);
       } catch (error) {
           console.error('Error checking due appointments:', error);
       }
