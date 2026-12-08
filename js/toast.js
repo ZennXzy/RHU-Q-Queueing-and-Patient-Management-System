@@ -312,3 +312,107 @@ function showToast(message, type = "info") {
         );
     }
 })();
+
+(function initNetworkStatusToasts() {
+    const SLOW_DOWNLINK_MBPS = 1.5;
+    const HIGH_RTT_MS = 500;
+    const SLOW_FETCH_MS = 4000;
+    const WARNING_COOLDOWN_MS = 30000;
+
+    let wasOffline = !navigator.onLine;
+    let lastSlowWarningAt = 0;
+
+    function notifySlowConnection(customMessage) {
+        if (!navigator.onLine) return;
+
+        const now = Date.now();
+        if (now - lastSlowWarningAt < WARNING_COOLDOWN_MS) return;
+
+        lastSlowWarningAt = now;
+        showToast(
+            customMessage || "Slow internet connection detected. Updates may be delayed.",
+            "warning"
+        );
+    }
+
+    function evaluateConnectionQuality() {
+        if (!navigator.onLine) return;
+
+        const conn =
+            navigator.connection ||
+            navigator.mozConnection ||
+            navigator.webkitConnection;
+
+        if (!conn) return;
+
+        const slowTypes = ["slow-2g", "2g", "3g"];
+        const isSlowType = slowTypes.includes(String(conn.effectiveType || "").toLowerCase());
+        const isLowDownlink = typeof conn.downlink === "number" && conn.downlink > 0 && conn.downlink < SLOW_DOWNLINK_MBPS;
+        const isHighRtt = typeof conn.rtt === "number" && conn.rtt > HIGH_RTT_MS;
+
+        if (isSlowType || isLowDownlink || isHighRtt) {
+            notifySlowConnection("Low internet connection detected. Live updates may take longer.");
+        }
+    }
+
+    // 1. Offline / Online browser events
+    window.addEventListener("offline", () => {
+        wasOffline = true;
+        showToast("No internet connection. Waiting to reconnect...", "warning");
+    });
+
+    window.addEventListener("online", () => {
+        if (wasOffline) {
+            wasOffline = false;
+            lastSlowWarningAt = 0;
+            showToast("Internet connection restored.", "success");
+            evaluateConnectionQuality();
+        }
+    });
+
+    // 2. Network Information API listener (Chromium / Android / Edge)
+    const connection =
+        navigator.connection ||
+        navigator.mozConnection ||
+        navigator.webkitConnection;
+
+    if (connection && typeof connection.addEventListener === "function") {
+        connection.addEventListener("change", evaluateConnectionQuality);
+    }
+
+    if (typeof window.fetch === "function") {
+        const originalFetch = window.fetch.bind(window);
+
+        window.fetch = async function (...args) {
+            const startedAt = performance.now();
+
+            try {
+                const response = await originalFetch(...args);
+                const elapsed = performance.now() - startedAt;
+
+                if (elapsed >= SLOW_FETCH_MS) {
+                    notifySlowConnection("Slow server or network response detected.");
+                }
+
+                return response;
+            } catch (error) {
+                if (!navigator.onLine) {
+                    if (!wasOffline) {
+                        wasOffline = true;
+                        showToast("No internet connection. Waiting to reconnect...", "error");
+                    }
+                } else if (error && error.name !== "AbortError") {
+                    notifySlowConnection("Unstable internet connection. Retrying updates...");
+                }
+                throw error;
+            }
+        };
+    }
+
+    // Initial check on page load
+    if (wasOffline) {
+        showToast("You are currently offline.", "error");
+    } else {
+        evaluateConnectionQuality();
+    }
+})();
