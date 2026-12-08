@@ -245,6 +245,48 @@ html {
     cursor: default;
 }
 
+.appointment-status-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.btn-remove-queued {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.btn-remove-queued:hover:not(:disabled) {
+    background-color: #FECACA;
+    border-color: #F87171;
+    color: #991B1B;
+}
+
+.btn-remove-queued:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .btn-complete:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -344,9 +386,11 @@ html {
 /* Action Controls Layout */
 .action-buttons {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
   margin-left: 12px;
+  flex-shrink: 0;
 }
 
 .btn-approve,

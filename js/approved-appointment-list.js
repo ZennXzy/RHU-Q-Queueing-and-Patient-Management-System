@@ -1,36 +1,14 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const approvedContainer = document.getElementById("approvedAppointmentsList");
     const approvedCountBadge = document.getElementById("approvedCount");
     let isLoading = false;
-    let isProcessing = false;
+    let isAutoQueueing = false;
+    const queuedInFlight = new Set();
+    const removingInFlight = new Set();
 
     const notify = (message, type) => {
         if (typeof showToast === "function") showToast(message, type);
         else if (type === "error") console.error(message);
-    };
-
-    const loadApprovedAppointments = async () => {
-        if (!approvedContainer || isLoading || isProcessing) return;
-        isLoading = true;
-
-        try {
-            const response = await fetch("../php/approved_appointment_list.php", {
-                credentials: "same-origin",
-                cache: "no-store"
-            });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-            const data = await response.json();
-            if (data.status !== "success") throw new Error(data.message || "Unable to load appointments.");
-
-            approvedContainer.innerHTML = data.html;
-            if (approvedCountBadge) approvedCountBadge.textContent = data.total;
-        } catch (error) {
-            console.error("Approved appointments error:", error);
-        } finally {
-            isLoading = false;
-        }
     };
 
     const addToQueue = async (patientId, service) => {
@@ -55,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const updateAppointmentStatus = async (appointmentId) => {
         const payload = new URLSearchParams({ appointment_id: appointmentId });
 
-        const response = await fetch("../php/remove_appointment.php", {
+        const response = await fetch("../php/remove_approved_appointment.php", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             credentials: "same-origin",
@@ -68,44 +46,120 @@ document.addEventListener("DOMContentLoaded", () => {
         return result;
     };
 
-    if (approvedContainer) {
-        approvedContainer.addEventListener("click", async (event) => {
-            const button = event.target.closest(".btn-complete");
-            if (!button || button.disabled || isProcessing) return;
+    const processDueAppointments = async (todayStr) => {
+        if (!approvedContainer || !todayStr || isAutoQueueing) return;
 
-            const appointmentId = button.dataset.id;
-            const patientId = button.dataset.patientId;
-            const service = button.dataset.service;
+        const dueItems = Array.from(approvedContainer.querySelectorAll(".appointment-item")).filter((item) => {
+            const appointmentId = item.dataset.id;
+            const status = item.dataset.status;
+            const appointmentDate = item.dataset.appointmentDate;
+            const patientId = item.dataset.patientId;
+            const service = item.dataset.service;
 
-            if (!appointmentId || !patientId || !service) {
-                notify("Missing appointment information.", "error");
-                return;
-            }
+            return (
+                appointmentId &&
+                patientId &&
+                service &&
+                status === "Approved" &&
+                appointmentDate &&
+                appointmentDate <= todayStr &&
+                !queuedInFlight.has(appointmentId)
+            );
+        });
 
-            isProcessing = true;
-            button.disabled = true;
+        if (dueItems.length === 0) return;
 
-            try {
-                await addToQueue(patientId, service);
+        isAutoQueueing = true;
+        let anySucceeded = false;
+
+        try {
+            for (const item of dueItems) {
+                const appointmentId = item.dataset.id;
+                const patientId = item.dataset.patientId;
+                const service = item.dataset.service;
+                const patientName = item.dataset.patientName || `Patient #${patientId}`;
+
+                queuedInFlight.add(appointmentId);
 
                 try {
-                    await updateAppointmentStatus(appointmentId);
-                    notify("Patient added to queue successfully.", "success");
-                } catch (error) {
-                    console.error("Appointment status update error:", error);
-                    notify("Patient added to queue, but appointment status was not updated. Verify the queue before retrying.", "error");
-                }
-            } catch (error) {
-                console.error("Add to queue error:", error);
-                notify(error.message || "Failed to add patient to queue.", "error");
-            } finally {
-                isProcessing = false;
-                if (button.isConnected) button.disabled = false;
-                await loadApprovedAppointments();
+                    await addToQueue(patientId, service);
 
+                    try {
+                        await updateAppointmentStatus(appointmentId);
+                        anySucceeded = true;
+                        notify(`${patientName} was automatically added to the queue.`, "success");
+                    } catch (statusError) {
+                        console.error("Appointment status update error:", statusError);
+                        notify(`${patientName} was added to queue, but appointment status was not updated.`, "error");
+                    }
+                } catch (queueError) {
+                    console.error("Auto-queue error:", queueError);
+                    notify(queueError.message || `Failed to auto-queue ${patientName}.`, "error");
+                } finally {
+                    queuedInFlight.delete(appointmentId);
+                }
+            }
+        } finally {
+            isAutoQueueing = false;
+            if (anySucceeded) {
+                await loadApprovedAppointments(true);
                 if (typeof window.refreshAppointmentNotification === "function") {
                     window.refreshAppointmentNotification();
                 }
+            }
+        }
+    };
+
+    const loadApprovedAppointments = async (force = false) => {
+        if (!approvedContainer || isLoading || (isAutoQueueing && !force)) return;
+        isLoading = true;
+
+        try {
+            const response = await fetch("../php/approved_appointment_list.php", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const data = await response.json();
+            if (data.status !== "success") throw new Error(data.message || "Unable to load appointments.");
+
+            approvedContainer.innerHTML = data.html;
+            if (approvedCountBadge) approvedCountBadge.textContent = data.total;
+
+            await processDueAppointments(data.today);
+        } catch (error) {
+            console.error("Approved appointments error:", error);
+        } finally {
+            isLoading = false;
+        }
+    };
+
+    if (approvedContainer) {
+        approvedContainer.addEventListener("click", async (event) => {
+            const removeBtn = event.target.closest(".btn-remove-queued");
+            if (!removeBtn || removeBtn.disabled || removingInFlight.has(removeBtn.dataset.id)) return;
+
+            const appointmentId = removeBtn.dataset.id;
+            const patientName = removeBtn.dataset.patientName || `Appointment #${appointmentId}`;
+            if (!appointmentId) return;
+
+            removingInFlight.add(appointmentId);
+            removeBtn.disabled = true;
+
+            try {
+                await updateAppointmentStatus(appointmentId);
+                notify(`Removed ${patientName} from the appointments list.`, "success");
+                await loadApprovedAppointments(true);
+                if (typeof window.refreshAppointmentNotification === "function") {
+                    window.refreshAppointmentNotification();
+                }
+            } catch (error) {
+                console.error("Remove queued appointment error:", error);
+                notify(error.message || "Failed to remove appointment.", "error");
+                if (removeBtn.isConnected) removeBtn.disabled = false;
+            } finally {
+                removingInFlight.delete(appointmentId);
             }
         });
     }

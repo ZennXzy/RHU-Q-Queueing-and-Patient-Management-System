@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 header('Content-Type: application/json; charset=utf-8');
@@ -14,7 +13,7 @@ try {
         COUNT(*) AS total,
         SUM(CASE WHEN status = 'Approved' THEN 1 ELSE 0 END) AS approved_count,
         SUM(CASE WHEN status = 'Queued' THEN 1 ELSE 0 END) AS queued_count,
-        SUM(CASE WHEN status = 'Approved' AND appointment_date < DATE_ADD(?, INTERVAL 1 DAY) THEN 1 ELSE 0 END) AS due_count
+        SUM(CASE WHEN status = 'Approved' AND appointment_date <= ? THEN 1 ELSE 0 END) AS due_count
         FROM appointments
         WHERE status IN ('Approved', 'Queued')";
 
@@ -82,7 +81,13 @@ try {
             $dueClass = $isDue ? ' appointment-due' : '';
             $dueLabel = $appointmentDate < $today ? 'Overdue' : 'Due Today';
             ?>
-            <div class="appointment-item<?= $dueClass ?><?= $isQueued ? ' appointment-queued' : '' ?>" data-id="<?= $appointmentId ?>" data-patient-id="<?= $patientId ?>" data-appointment-date="<?= $escape($appointmentDate) ?>">
+            <div class="appointment-item<?= $dueClass ?><?= $isQueued ? ' appointment-queued' : '' ?>"
+                 data-id="<?= $appointmentId ?>"
+                 data-patient-id="<?= $patientId ?>"
+                 data-service="<?= $escape($service) ?>"
+                 data-patient-name="<?= $escape($patientName) ?>"
+                 data-appointment-date="<?= $escape($appointmentDate) ?>"
+                 data-status="<?= $escape($status) ?>">
                 <div class="patient-details">
                     <div class="patient-name"><?= $escape($patientName) ?></div>
                     <div class="info-row"><strong>Contact:</strong> <?= $escape($contact) ?></div>
@@ -101,11 +106,17 @@ try {
                 <div class="action-buttons">
                     <?php if ($isQueued): ?>
                         <span class="appointment-queued-label" title="Patient is already in queue">Queued</span>
-                    <?php else: ?>
-                        <button type="button" class="btn-complete" data-id="<?= $appointmentId ?>" data-patient-id="<?= $patientId ?>" data-patient-name="<?= $escape($patientName) ?>" data-service="<?= $escape($service) ?>" title="Add Patient to Queue">
-                            <img style="height:16px; filter:brightness(0) invert(1);" src="../svg/add-queue.svg" alt="add-queue-icon">
-                            Add to Queue
+                        <button type="button"
+                                class="btn-remove-queued"
+                                data-id="<?= $appointmentId ?>"
+                                data-patient-name="<?= $escape($patientName) ?>"
+                                title="Remove appointment from list">
+                            Remove
                         </button>
+                    <?php elseif ($isDue): ?>
+                        <span class="appointment-status-label" title="Automatically moving patient to queue">Auto-Queuing...</span>
+                    <?php else: ?>
+                        <span class="appointment-status-label" title="Queues automatically on scheduled date">Scheduled</span>
                     <?php endif; ?>
                 </div>
             </div>
