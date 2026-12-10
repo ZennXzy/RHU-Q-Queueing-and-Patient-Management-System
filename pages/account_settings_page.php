@@ -21,6 +21,7 @@ require_once '../php/connection.php';
     <link rel="stylesheet" href="../styles/service-modal.css">
     <link rel="stylesheet" href="../styles/delete-service-modal.css">
     <link rel="stylesheet" href="../styles/skeleton.css">
+
     <script src="../js/skeleton.js" defer></script>
     <script src="../js/submenu.js" defer></script>
     <script src="../js/dot-indicator.js" defer></script>
@@ -31,6 +32,8 @@ require_once '../php/connection.php';
     <script src="../js/session-check.js" defer></script>
     <script src="../js/logs-modal.js" defer></script>
     <script src="../js/services-manager.js" defer></script>
+    <script src="../js/schedule_manager.js" defer></script>
+    <script src="../js/schedule_service_picker.js" defer></script>
 </head>
 <body>
     <?php include '../pages/top-navbar.php'; ?>
@@ -131,6 +134,90 @@ require_once '../php/connection.php';
       </div>
 
       <?php if($_SESSION['logged_role'] === 'Admin'){ ?>
+      <!-- SCHEDULE-CARD: Manage Weekly AM / PM Service Schedule -->
+      <div class="account-card" id="schedule-card" style="margin-top: 30px;">
+        <div class="card-top-bar">
+          <div class="account-header">
+            <h2 class="account-title">Schedule Manager</h2>
+            <span class="badge-role" style="background-color: #0B695D; color: #fff;">Weekly Slots</span>
+            <span style="font-size: 0.85rem; color: #64748b; margin-left: 6px;">Max 3 services per AM / PM slot</span>
+          </div>
+          <div class="top-action-button" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="clearScheduleBtn"
+              style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2;"
+            >
+              Clear Schedule
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="saveScheduleBtn"
+              style="background-color: #0B695D; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer;"
+            >
+              Save Schedule
+            </button>
+          </div>
+        </div>
+
+        <hr class="divider" id="scheduleDivider">
+
+        <div class="schedule-card-body" id="scheduleCardBody">
+          <div class="table-responsive" style="overflow-x: auto; margin-top: 15px;">
+            <table class="logs-table schedule-matrix-table" id="scheduleMatrixTable" style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="border-bottom: 2px solid #e2e8f0; background-color: #f8fafc;">
+                  <th style="padding: 12px; font-weight: 600; color: #475569; width: 90px;">Period</th>
+                  <th style="padding: 12px; font-weight: 600; color: #475569;">Sunday</th>
+                  <th style="padding: 12px; font-weight: 600; color: #475569;">Monday</th>
+                  <th style="padding: 12px; font-weight: 600; color: #475569;">Tuesday</th>
+                  <th style="padding: 12px; font-weight: 600; color: #475569;">Wednesday</th>
+                  <th style="padding: 12px; font-weight: 600; color: #475569;">Thursday</th>
+                  <th style="padding: 12px; font-weight: 600; color: #475569;">Friday</th>
+                  <th style="padding: 12px; font-weight: 600; color: #475569;">Saturday</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleTableBody">
+                <?php
+                $days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                $periods = ['AM', 'PM'];
+                foreach ($periods as $period):
+                ?>
+                  <tr data-period="<?= $period ?>" style="border-bottom: 1px solid #e2e8f0; vertical-align: top;">
+                    <td style="padding: 12px; font-weight: 700; color: #0f172a; background-color: #f8fafc;">
+                      <?= $period ?>
+                    </td>
+                    <?php foreach ($days as $day): ?>
+                      <td
+                        class="schedule-slot-cell"
+                        data-day="<?= $day ?>"
+                        data-period="<?= $period ?>"
+                        data-max-services="3"
+                        style="padding: 10px; border-left: 1px solid #f1f5f9; min-width: 118px;"
+                      >
+                        <div class="schedule-slot-services" style="display: flex; flex-direction: column; gap: 6px; min-height: 24px;">
+                          <!-- Populated dynamically with 1 to 3 service chips/items -->
+                        </div>
+                        <button
+                          type="button"
+                          class="btn-add-slot-service"
+                          data-day="<?= $day ?>"
+                          data-period="<?= $period ?>"
+                          style="margin-top: 8px; width: 100%; padding: 6px 8px; font-size: 0.8rem; font-weight: 600; color: #0B695D; background-color: #f0fdfa; border: 1px dashed #0B695D; border-radius: 6px; cursor: pointer;"
+                        >
+                          + Add Service
+                        </button>
+                      </td>
+                    <?php endforeach; ?>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
       <!-- SERVICES-CARD: Manage Services (Add, Edit, Delete) -->
       <div class="account-card" id="services-card" style="margin-top: 30px;">
         <div class="card-top-bar">
