@@ -80,7 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (appointmentList) {
         appointmentList.addEventListener('click', async e => {
             const removeButton = e.target.closest('.btn-patient-remove');
-            const queueButton = e.target.closest('.btn-patient-queue');
 
             if (isQueueing || isRemoving) return;
 
@@ -123,42 +122,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            if (!queueButton || queueButton.disabled) return;
-
-            const appointmentId = queueButton.dataset.appointmentId;
-            if (!appointmentId) return;
-
-            if (!confirm('Do you want to register yourself in the queue for this appointment?')) {
-                return;
-            }
-
-            isQueueing = true;
-            queueButton.disabled = true;
-            queueButton.textContent = 'Registering...';
-
-            try {
-                const formData = new FormData();
-                formData.append('appointment_id', appointmentId);
-
-                const res = await fetch('../php/patient_queue_appointment.php', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const data = await res.json();
-
-                if (data.status !== 'success') {
-                    throw new Error(data.message || 'Unable to register in queue.');
-                }
-
-                alert(`Successfully added to queue!\nYour Queue Number: ${data.queue_code}`);
-            } catch (err) {
-                console.error('Queue registration error:', err);
-                alert(err.message || 'Queue registration failed.');
-            } finally {
-                isQueueing = false;
-                await fetchPatientAppointments();
-            }
         });
     }
 
