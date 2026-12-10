@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', () => {
     const addBtn = document.getElementById('addBtn');
     const addModal = document.getElementById('addAppointmentModal');
@@ -8,8 +7,143 @@ document.addEventListener('DOMContentLoaded', () => {
     const appointmentList = document.getElementById('patientAppointmentsList');
     const appointmentCount = document.getElementById('patientAppCount');
 
+    const serviceSelect = document.getElementById('service');
+    const appointmentDateInput = document.getElementById('appointment_date');
+    const allServices = Array.from(serviceSelect ? serviceSelect.options : [])
+        .map(opt => opt.value)
+        .filter(val => val !== '');
+
     let isQueueing = false;
     let isRemoving = false;
+
+    let dateHelperNote = null;
+    if (appointmentDateInput && appointmentDateInput.parentElement) {
+        dateHelperNote = appointmentDateInput.parentElement.querySelector('.schedule-date-helper');
+        if (!dateHelperNote) {
+            dateHelperNote = document.createElement('small');
+            dateHelperNote.className = 'schedule-date-helper';
+            dateHelperNote.style.cssText = 'display:block;margin-top:6px;font-size:12px;color:#64748b;';
+            appointmentDateInput.parentElement.appendChild(dateHelperNote);
+        }
+    }
+
+    function getDayNameFromDate(dateStr) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+        const [year, month, day] = dateStr.split('-').map(Number);
+        const localDate = new Date(year, month - 1, day);
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        return dayNames[localDate.getDay()] || '';
+    }
+
+    function normalizeWeeklySchedule(raw) {
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const byDay = Object.fromEntries(days.map(d => [d, []]));
+
+        if (!raw) return byDay;
+
+        // Supports get_weekly_schedule.php format: { status: 'success', slots: [...] }
+        if (Array.isArray(raw.slots)) {
+            raw.slots.forEach(slot => {
+                const day = slot && slot.day;
+                if (!byDay[day] || !Array.isArray(slot.services)) return;
+                slot.services.forEach(svc => {
+                    const name = typeof svc === 'string' ? svc.trim() : String((svc && svc.service_name) || '').trim();
+                    if (name && !byDay[day].includes(name)) {
+                        byDay[day].push(name);
+                    }
+                });
+            });
+            return byDay;
+        }
+
+        // Supports day-keyed map: { Monday: ['Dental', ...] }
+        days.forEach(day => {
+            if (Array.isArray(raw[day])) {
+                raw[day].forEach(svc => {
+                    const name = String(svc || '').trim();
+                    if (name && !byDay[day].includes(name)) {
+                        byDay[day].push(name);
+                    }
+                });
+            }
+        });
+
+        return byDay;
+    }
+
+    let weeklySchedule = normalizeWeeklySchedule(window.RHUQ_WEEKLY_SCHEDULE);
+
+    function syncServicesForSelectedDate(preserveSelection = true) {
+        if (!serviceSelect || !appointmentDateInput) return;
+
+        const previousValue = preserveSelection ? serviceSelect.value : '';
+        const dateValue = appointmentDateInput.value;
+        const dayName = getDayNameFromDate(dateValue);
+
+        serviceSelect.innerHTML = '';
+
+        if (!dayName) {
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.disabled = true;
+            defaultOpt.selected = true;
+            defaultOpt.textContent = '-- Select a date first --';
+            serviceSelect.appendChild(defaultOpt);
+
+            allServices.forEach(svc => {
+                const opt = document.createElement('option');
+                opt.value = svc;
+                opt.textContent = svc;
+                serviceSelect.appendChild(opt);
+            });
+
+            if (dateHelperNote) {
+                dateHelperNote.textContent = 'Choose a preferred date to filter services scheduled for that day.';
+                dateHelperNote.style.color = '#64748b';
+            }
+            return;
+        }
+
+        const scheduledForDay = Array.isArray(weeklySchedule[dayName]) ? weeklySchedule[dayName] : [];
+
+        if (scheduledForDay.length === 0) {
+            const noneOpt = document.createElement('option');
+            noneOpt.value = '';
+            noneOpt.disabled = true;
+            noneOpt.selected = true;
+            noneOpt.textContent = `No services scheduled on ${dayName}`;
+            serviceSelect.appendChild(noneOpt);
+
+            if (dateHelperNote) {
+                dateHelperNote.textContent = `No clinic services are scheduled for ${dayName}. Please choose another date.`;
+                dateHelperNote.style.color = '#b91c1c';
+            }
+            return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        placeholder.textContent = `-- Select Service (${dayName}) --`;
+        serviceSelect.appendChild(placeholder);
+
+        scheduledForDay.forEach(svc => {
+            const opt = document.createElement('option');
+            opt.value = svc;
+            opt.textContent = svc;
+            if (previousValue && previousValue === svc) {
+                opt.selected = true;
+                placeholder.selected = false;
+            }
+            serviceSelect.appendChild(opt);
+        });
+
+        if (dateHelperNote) {
+            dateHelperNote.textContent = `Showing services scheduled for ${dayName}.`;
+            dateHelperNote.style.color = '#0B695D';
+        }
+    }
 
     async function fetchPatientAppointments() {
         if (isQueueing || isRemoving) return;
@@ -33,19 +167,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function openModal() {
-        if (addModal) addModal.style.display = 'flex';
+        if (addModal) {
+            addModal.style.display = 'flex';
+            syncServicesForSelectedDate(true);
+        }
     }
 
     function closeModal() {
         if (addModal) {
             addModal.style.display = 'none';
             if (addForm) addForm.reset();
+            syncServicesForSelectedDate(false);
         }
     }
 
     if (addBtn) addBtn.addEventListener('click', openModal);
     if (closeAddModal) closeAddModal.addEventListener('click', closeModal);
     if (cancelAddBtn) cancelAddBtn.addEventListener('click', closeModal);
+
+    if (appointmentDateInput) {
+        appointmentDateInput.addEventListener('change', () => syncServicesForSelectedDate(true));
+    }
 
     window.addEventListener('click', e => {
         if (e.target === addModal) closeModal();
@@ -118,13 +260,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     isRemoving = false;
                     await fetchPatientAppointments();
                 }
-
-                return;
             }
-
         });
     }
 
+    syncServicesForSelectedDate(false);
     fetchPatientAppointments();
 
     setInterval(() => {

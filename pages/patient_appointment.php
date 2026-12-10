@@ -11,9 +11,70 @@ $patient_id = $_SESSION['patient_id'] ?? 0;
 $servicesList = [];
 $servicesQuery = $conn->query("SELECT service_name FROM services ORDER BY service_id ASC");
 if ($servicesQuery) {
-    while ($row = $servicesQuery->fetch_assoc()) {
-        $servicesList[] = $row['service_name'];
+    while ($svcRow = $servicesQuery->fetch_assoc()) {
+        $svcName = trim((string)($svcRow['service_name'] ?? ''));
+        if ($svcName !== '') {
+            $servicesList[] = $svcName;
+        }
     }
+}
+$daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+$periodsList = ['AM', 'PM'];
+
+$slotMap = [];
+foreach ($periodsList as $period) {
+    foreach ($daysOfWeek as $day) {
+        $slotMap["{$day}|{$period}"] = [
+            'day' => $day,
+            'period' => $period,
+            'services' => []
+        ];
+    }
+}
+
+$scheduleSql = "
+    SELECT
+        ss.day_of_week,
+        ss.period,
+        ss.service_id,
+        ss.slot_order,
+        s.service_name,
+        s.status
+    FROM service_schedule ss
+    INNER JOIN services s ON s.service_id = ss.service_id
+    ORDER BY ss.slot_order ASC, ss.schedule_id ASC
+";
+$scheduleResult = $conn->query($scheduleSql);
+if ($scheduleResult) {
+    while ($row = $scheduleResult->fetch_assoc()) {
+        $key = $row['day_of_week'] . '|' . $row['period'];
+        if (!isset($slotMap[$key])) {
+            continue;
+        }
+        if (count($slotMap[$key]['services']) >= 3) {
+            continue;
+        }
+
+        $slotMap[$key]['services'][] = [
+            'service_id' => (int)$row['service_id'],
+            'service_name' => (string)$row['service_name'],
+            'status' => (string)($row['status'] ?? '')
+        ];
+    }
+}
+
+$scheduleByDay = [];
+foreach ($daysOfWeek as $dayName) {
+    $combined = [];
+    foreach ($periodsList as $period) {
+        foreach ($slotMap["{$dayName}|{$period}"]['services'] as $svc) {
+            $name = trim($svc['service_name']);
+            if ($name !== '' && !in_array($name, $combined, true)) {
+                $combined[] = $name;
+            }
+        }
+    }
+    $scheduleByDay[$dayName] = $combined;
 }
 ?>
 <!doctype html>
@@ -31,6 +92,9 @@ if ($servicesQuery) {
     <script src="../js/submenu.js" defer></script>
     <script src="../js/logout.js" defer></script>
     <script src="../js/session-check.js" defer></script>
+    <script>
+      window.RHUQ_WEEKLY_SCHEDULE = <?= json_encode($scheduleByDay, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+    </script>
     <script src="../js/patient-appointment.js" defer></script>
     <script src="../js/patient_sidebar.js" defer></script>
     <script src="../js/patient_notification.js" defer></script>

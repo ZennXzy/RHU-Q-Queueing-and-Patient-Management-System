@@ -20,12 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // 3. Extract and sanitize inputs
-$patient_id       = $_SESSION['patient_id'] ?? 0;
-$service          = isset($_POST['service']) ? trim($_POST['service']) : (isset($_POST['service_name']) ? trim($_POST['service_name']) : '');
-$appointment_date = isset($_POST['appointment_date']) ? trim($_POST['appointment_date']) : '';
-$remarks          = isset($_POST['remarks']) ? trim($_POST['remarks']) : (isset($_POST['reason']) ? trim($_POST['reason']) : '');
+$patient_id       = (int)($_SESSION['patient_id'] ?? 0);
+$username         = trim((string)($_SESSION['logged_account'] ?? $_SESSION['username'] ?? 'Patient'));
+$service          = isset($_POST['service']) ? trim((string)$_POST['service']) : (isset($_POST['service_name']) ? trim((string)$_POST['service_name']) : '');
+$appointment_date = isset($_POST['appointment_date']) ? trim((string)$_POST['appointment_date']) : '';
+$remarks          = isset($_POST['remarks']) ? trim((string)$_POST['remarks']) : (isset($_POST['reason']) ? trim((string)$_POST['reason']) : '');
 
-// 4. Validate require_onced fields
+// 4. Validate required fields
 if ($patient_id <= 0) {
     echo json_encode([
         'status' => 'error',
@@ -34,7 +35,7 @@ if ($patient_id <= 0) {
     exit();
 }
 
-if (empty($service)) {
+if ($service === '') {
     echo json_encode([
         'status' => 'error',
         'message' => 'Please select a valid health service.'
@@ -42,10 +43,23 @@ if (empty($service)) {
     exit();
 }
 
-if (empty($appointment_date)) {
+if ($appointment_date === '') {
     echo json_encode([
         'status' => 'error',
         'message' => 'Please select a preferred appointment date.'
+    ]);
+    exit();
+}
+
+$dateParts = explode('-', $appointment_date);
+if (
+    !preg_match('/^\d{4}-\d{2}-\d{2}$/', $appointment_date) ||
+    count($dateParts) !== 3 ||
+    !checkdate((int)$dateParts[1], (int)$dateParts[2], (int)$dateParts[0])
+) {
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Please provide a valid appointment date.'
     ]);
     exit();
 }
@@ -59,13 +73,47 @@ if (strtotime($appointment_date) < strtotime(date('Y-m-d'))) {
     exit();
 }
 
+// Validate that the chosen service is scheduled for the selected day of week
+$dayOfWeek = date('l', strtotime($appointment_date));
+$allowedStmt = $conn->prepare("
+    SELECT 1
+    FROM service_schedule ss
+    INNER JOIN services s ON s.service_id = ss.service_id
+    WHERE ss.day_of_week = ?
+      AND s.service_name = ?
+      AND LOWER(COALESCE(s.status, 'active')) = 'active'
+    LIMIT 1
+");
+
+if (!$allowedStmt) {
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Failed to validate service schedule.'
+    ]);
+    exit();
+}
+
+$allowedStmt->bind_param("ss", $dayOfWeek, $service);
+$allowedStmt->execute();
+$allowedRes = $allowedStmt->get_result();
+$isScheduledForDay = ($allowedRes && $allowedRes->num_rows > 0);
+$allowedStmt->close();
+
+if (!$isScheduledForDay) {
+    echo json_encode([
+        'status' => 'error',
+        'message' => "{$service} is not scheduled on {$dayOfWeek}. Please choose a scheduled date for this service."
+    ]);
+    exit();
+}
+
 try {
     $transaction_date = date('Y-m-d H:i:s');
-    $sql = "INSERT INTO appointments (patient_id, service, remarks, appointment_date, status, created_at) 
+    $sql = "INSERT INTO appointments (patient_id, service, remarks, appointment_date, status, created_at)
             VALUES (?, ?, ?, ?, 'Pending', ?)";
 
     $stmt = $conn->prepare($sql);
-    
+
     if (!$stmt) {
         throw new Exception("Failed to prepare statement: " . $conn->error);
     }
@@ -75,7 +123,7 @@ try {
     if ($stmt->execute()) {
         $new_appointment_id = $stmt->insert_id;
 
-        $logMessage = "Requested an Appointment. (".$username.")";
+        $logMessage = "Requested an Appointment. (" . $username . ")";
         $userId = null;
         $userType = 'Patient';
 
@@ -96,7 +144,6 @@ try {
     }
 
     $stmt->close();
-
 } catch (Exception $e) {
     echo json_encode([
         'status' => 'error',

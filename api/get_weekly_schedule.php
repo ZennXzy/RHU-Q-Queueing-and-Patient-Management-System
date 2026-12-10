@@ -5,7 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 require_once '../api/check-private.php';
 require_once '../php/connection.php';
 
-authorizeRoles(['Admin']);
+authorizeRoles(['Admin','Patient']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
