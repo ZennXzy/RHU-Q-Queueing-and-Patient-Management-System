@@ -79,9 +79,8 @@ $allowedStmt = $conn->prepare("
     SELECT 1
     FROM service_schedule ss
     INNER JOIN services s ON s.service_id = ss.service_id
-    WHERE ss.day_of_week = ?
-      AND s.service_name = ?
-      AND LOWER(COALESCE(s.status, 'active')) = 'active'
+    WHERE LOWER(TRIM(ss.day_of_week)) = LOWER(TRIM(?))
+      AND LOWER(TRIM(s.service_name)) = LOWER(TRIM(?))
     LIMIT 1
 ");
 
@@ -93,6 +92,18 @@ if (!$allowedStmt) {
     exit();
 }
 
+$allowedStmt->bind_param("ss", $dayOfWeek, $service);
+$allowedStmt->execute();
+$allowedRes = $allowedStmt->get_result();
+$isScheduledForDay = ($allowedRes && $allowedRes->num_rows > 0);
+
+if (!$isScheduledForDay) {
+    echo json_encode([
+        'status' => 'error',
+        'message' => "{$service} is not scheduled on {$dayOfWeek}. Please choose a scheduled date for this service."
+    ]);
+    exit();
+}
 $allowedStmt->bind_param("ss", $dayOfWeek, $service);
 $allowedStmt->execute();
 $allowedRes = $allowedStmt->get_result();
