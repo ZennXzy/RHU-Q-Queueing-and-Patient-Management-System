@@ -31,7 +31,6 @@ $currentPage = 'settings';
   <script src="../js/patient_sidebar.js" defer></script>
   <script src="../js/patient_notification.js" defer></script>
   <script src="../patient-notification-sw.js" defer></script>
-
 </head>
 <body>
 
@@ -79,9 +78,7 @@ $currentPage = 'settings';
 
           </div>
         </div>
-
         <hr class="divider">
-        
         <!-- Patient Account Settings Form -->
         <form id="edit-account-form" class="settings-form">
           <input type="hidden" id="editAccountId" name="account_id" value="<?= htmlspecialchars($_SESSION['logged_id'] ?? 0) ?>">
